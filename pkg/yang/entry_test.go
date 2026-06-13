@@ -867,6 +867,52 @@ func TestUsesEntry(t *testing.T) {
 	}
 }
 
+func TestYANG11UsesMultipleAugments(t *testing.T) {
+	const in = `
+module uses-multiple-augments {
+  yang-version 1.1;
+  namespace "urn:uses-multiple-augments";
+  prefix uma;
+
+  grouping resource {
+    container resource {
+      choice resource {
+        case interface {
+          leaf interface {
+            type string;
+          }
+        }
+      }
+    }
+  }
+
+  container hop {
+    uses resource {
+      augment "resource/resource" {
+        case circuit-pack {
+          leaf circuit-pack {
+            type string;
+          }
+        }
+      }
+      augment "resource/resource" {
+        case port {
+          leaf port {
+            type string;
+          }
+        }
+      }
+    }
+  }
+}
+`
+
+	ms := NewModules()
+	if err := ms.Parse(in, "uses-multiple-augments.yang"); err != nil {
+		t.Fatalf("Parse() got unexpected error: %v", err)
+	}
+}
+
 func TestShallowDup(t *testing.T) {
 	testModule := struct {
 		name string
